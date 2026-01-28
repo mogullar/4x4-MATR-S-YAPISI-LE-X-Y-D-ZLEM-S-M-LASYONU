@@ -1,0 +1,26 @@
+PROJE TEKNİK DETAYLARI: 4x4 MATRİS YAPISI İLE X-Y DÜZLEMİ SİMÜLASYONU
+Başlangıçta sistemi tek düzlem üzerinden kurgulamıştım; ancak gerçekçi bir simülasyon için motoru 4x4 transfer matrisi yapısına yükselttim. Bu sayede demetin hem yatay (x) hem de dikey (y) düzlemdeki davranışını eşzamanlı olarak takip edebiliyorum.
+
+1. Kuadrupol Anti-Simetrisi ve Matris Mantığı
+Hızlandırıcı fiziğinin temel kuralı gereği, bir kuadrupol mıknatısı bir düzlemde odaklama yaparken diğer düzlemde mutlaka dağıtma yapar. Kodun matematiksel altyapısını bu fiziksel gerçeğe göre kurdum:
+
+K > 0 durumu: x bileşeni için trigonometrik (odaklayıcı), y bileşeni için hiperbolik (dağıtıcı) matrisler kullanılıyor.
+
+K < 0 durumu: Mantık tam tersine dönüyor; x düzlemi dağıtılırken y düzlemi odaklanıyor.
+
+2. 4x4 Blok Matris Modeli
+Hesaplamalarda "np.block" yapısını kullanarak x ve y düzlemlerini tek bir sistem matrisinde birleştirdim. Matris yapısı şu şekildedir:
+
+R_toplam = [[R_x, 0], [0, R_y]]
+
+Bu mimariyi seçmemin nedeni, kodun ileride sisteme Solenoid gibi iki düzlemi birbirine bağlayan (coupling) elemanlar eklenmesine teknik olarak tam uyumlu olmasıdır.
+
+3. Demet Zarfı (Beam Envelope) Taşınımı
+Demetin her iki düzlemdeki boyutunu, faz uzayındaki yayılımı temsil eden Varyans-Kovaryans (Sigma) Matrisi üzerinden hesaplıyorum. Her adımda şu operasyonu 4x4 boyutunda gerçekleştiriyorum:
+
+Sigma_son = R * Sigma_ilk * R_transpoze
+
+Bu yöntemle, demetin hat boyunca genişleyip daralmasını (betatron osilasyonlarını) her iki eksende de pürüzsüz bir şekilde takip edebiliyorum.
+
+4. Çıktı ve Analiz
+Geliştirdiğim bu motor, mıknatıs güçleri veya eleman mesafeleri değiştirildiğinde demetin kararlılığını test etmeye olanak tanıyor. Hazırladığım görselleştirme ile x ve y düzlemlerindeki zıt yönlü salınımlar ve demet zarfının limitleri net bir şekilde analiz edilebiliyor.
